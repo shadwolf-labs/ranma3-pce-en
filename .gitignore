@@ -1,0 +1,22 @@
+# Original discs, test discs and patches: never commit
+*.chd
+*.bin
+*.cue
+*.iso
+*.xdelta
+*.state
+# Anything extracted from the disc, analysis output, test captures
+/work/
+/captures/
+/voice_clips/
+/release/
+# The game script (Japanese text and our English lines built from it): not for git
+/text/
+tools/r1_script.py
+tools/r3_script.py
+# Python caches
+__pycache__/
+*.pyc
+# Local Claude Code state
+/.claude/
+/docs/progress.md
