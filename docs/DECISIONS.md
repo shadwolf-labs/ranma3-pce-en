@@ -703,3 +703,83 @@ Proof: docs/proof/scene8514_cards_clean_t25.png (all 8514 cards whole, no gaps).
   the opening cards took the VRAM of the King's faces shown after Old Maid (his face came out in blocks after a
   win). Now ignored before the branch. t32: face clean, "You beat me?!" shows (docs/proof/r3_9250_win_t32.png).
 - 2026-12-22 (user): the 1990 developer message (program 6274) stays untranslated in games 1 and 3; game 3 wordings approved.
+- 2026-12-22: v1.0 released on GitHub for all three games (user's go-ahead). Commits as shadwolf-labs (no-reply address).
+- 2026-12-22 (after v1.0, user played game 3): missing lines found by checking every track's audio AFTER its last
+  card (the first speech pass had stopped short there): 5154 bathhouse, girl Ranma after the cold water
+  "てめえ!何しやがる!" -> "You...! What's the big idea?!" (the line the user reported); 5410 gymnastics announcer
+  "青コーナー…九能小太刀" (card was 1.4 s late; now from 23.35, with "Blue corner") and the unsubtitled
+  "赤コーナー、風林館高校代表、早乙女らんま" -> "Red corner, for Furinkan High: Ranma Saotome!". Other tails were
+  music, laughs, the King's "Gambling King" names (already signs) or Whisper noise. Proofs r3_bath_shout_t33.png,
+  r3_gym_announcer_t34.png.
+- Game 3 had no every-frame tile survey (game 1 did): a background pose shown ~6 frames (5410: Akane's sideways
+  glance + Ryoga's hand, under "What did you say?! No way!") used VRAM the card took -> a black bar of our glyphs over
+  her eyes (also in v1.0). tools/vsurvey_dense.py now runs for game 3 too (RGAME=3 -> work/r3survey/s*_dense.npy,
+  picked up by r1_params automatically).
+- 2026-12-22/23 full game 3 subtitle audit (user: "all in the game need to be audited"): work/r3_audit_asr.py (Whisper
+  large-v3 word times + Silero voice detector over every voiced track) -> work/r3_audit.py (each card's text matched
+  to the heard words; speech no card covers) -> each flag checked on a work/r3_review.py sheet (original-disc frames
+  every 0.5 s, voice loudness, words, cards). Whisper's word times run up to 1 s early, so times come from the
+  loudness. Found and fixed (tools/r3_script.py AUDIT_ADD / AUDIT_DROP): ~30 unsubtitled lines in 15 tracks (Kasumi's
+  "bath won't be fixed" in both after-stage-1 variants, Ukyo "This never gets old!", "It's Kuno!" in variant 36,
+  Mousse "Curse you...", Shampoo/Happosai after the pill, Happosai blown away "Ranma! Remember this! / Next time we
+  meet...", Granny "What fighting spirit!", the ending's "It's over." / "Ranma!" / "What a beautiful sunset." /
+  "Yeah... Look at the time." / "We're home!", "Hold it right there! / Now you're up against me!" before the King)
+  and late/partial cards (t30 "Ucchan, quit playing games with my body!" was 2.4 s late and lacked "Ucchan"; t45
+  "Ranma, you very strong!" 0.7 s late; both endings' "Everyone, please go to the bathhouse again today." was 2.4 s
+  late and partial). Left unsubtitled: grunts, laughs, screams, and an unclear "はーい" under the ending music.
+  Most "late" flags were Whisper's early word times; on the sheets those cards start with the voice.
+- Data-track room: the extra cards no longer fit before the title data (10940); blobs may now also use 10957-10965
+  (empty on the original disc, after the cast labels; 10966-10967 stay reserved) - tools/r3_build.FREE2.
+- 5410 blink (v1.0 bug, the black bar over Akane's eyes): the game blinks by switching ~15 screen-map cells to tiles
+  $661-$66F for ~6 frames, which no survey sample catches; the last sprite of "What did you say?! No way!" was put
+  at $6680. Fix: r1_params.TRACK_BUSY keeps every card of 5410 track 23 off $6610-$66FF. (A first guess, the PART 2
+  title overlapping tiles $28A-$29D, was wrong and was undone: the title is as in v1.0.)
+- New check, work/r3_vtrace.py: traces every VRAM/map write of a scene with the emulator's trace log, on the
+  original and on a build, rebuilds VRAM frame by frame and compares every visible map cell and game sprite.
+  It catches anything a card does to the picture, even for one frame. It found Kodachi's blink damaged too
+  (5410 frames ~982 and ~1184, scrambled / black bar over her eyes). Run on every subtitled scene of t38.
+- Still open (since v1.0, screen limits): 9250 "As promised, I grant you two credits." / "...take one of your
+  credits." are spoken after the scene hands over to the next program (black 3.5 s, then the "Ranma 1/2" eyecatch)
+  -> no card possible there (never across a black). Two cards are shown late for lack of free VRAM: "The man who will
+  marry Shampoo!" (1.0 s) and "True. At your present level, you cannot win." (1.5 s).
+- 2026-12-23: the builder now knows every frame. work/r3_vtrace.py traced all 47 subtitled scenes on the original
+  disc; `dense` turns each trace into work/r3survey/s<sec>_dense.npy (every tile/sprite cell the game shows between
+  two survey samples; each sample matched to its trace frame by tile overlap, as survey frame numbers drift), which
+  r1_params already ORs into the survey. Cards can no longer sit on graphics shown for a few frames (blinks, mouth
+  flaps). Picture check of the whole build (every visible map cell + game sprite vs the original, frame by frame):
+  no foreign graphics anywhere except the English PART titles/credits; 14 one-frame flags on black or off-screen
+  cells, pixel-identical in screenshots.
+- That check found two more v1.0 defects, both from the same cause: a black block over Ranma's chest under
+  "No way." (8194) and over the speaker's mouth under "Fool!" (9058). With exact data neither line has room at its
+  own time, so: "Hand over the bracelet! - No way." (track 54, one card from 3.07) and "You lose. Fool!" (track 69,
+  2.30-4.30, gone just before "Fool!" is said - nothing can be shown while his mouth moves).
+- Timing sheet pass on every flag over 1.2 s: all start with the voice (Whisper's times run early) except the
+  Jusenkyo guide's duck legend (tracks 44/45): the first card ended mid-sentence and the second came ~1.5 s early ->
+  split moved to the sentence end (31.10/31.40 and 30.45/30.75).
+
+## 2026-12-23 game 3 audit: t41 regression, t42
+- t41 full regression: fade check on JP and US cards identical to v1.0 (t32) - all 47 scenes reach the next program, LEAVE 0; the same three EARLY hides as v1.0 (7650, 7746, 9154).
+- t41 picture check: foreign cells only at the PART titles and English credits; the 24 flags lasting more than one frame were screenshotted in both discs (work/r3_vtpix.py): every one is 0 differing pixels outside the subtitle rows, except 8674 frame 1589, a scene cut caught one frame apart (its twin 8578 matches exactly, and no cell is foreign).
+- 5410 "Then, one week from now." waited 0.75 s for VRAM once the builder saw every frame; reworded to "In one week, then." (same meaning, shorter): now on time at 23.55, slot 14, nothing borrowed. Build t42; 5410 rechecked (fade check both cards, picture check): clean.
+- Left as in v1.0: 7298 "The man who will marry Shampoo!" starts 1.0 s late (voice 13.75, only 1 free sprite pair until 14.7 - no shorter text or merge fits); 6338 "Ranma, let me introduce her properly." LATE 0.6 s.
+- Fight pause caption 一時的停止 -> "PAUSE" (user report with their save state, work/r3pause): 19 uncompressed BG tiles in each of the 12 fight stages' data, redrawn in the same colour gradient (tools/r3_pause.py). Build t43.
+- User: keep the original's own English "Who's this man?" cast label; leave the bathhouse stage's background ad signs untranslated.
+- SERIOUS v1.0 defect (user, real play, 2026-12-23): no subtitles in scenes that follow a fight. Each fight program
+  (sectors 26 + 128k, 12 of them) builds its own scene loader at $201A (TII $2039 args; SEI JSR CD_READ; TAM #2;
+  JMP $4000) and never goes through $2616, so the subtitle engine never loaded: 35 loads (wins, losses, game overs,
+  endings). All test tools entered scenes through $2616 (jump.state), so none saw it. Fix (tools/r3_build.py, t44):
+  those loaders now set MPR2 and JMP $2616, the resident loader that loads the program and the engine.
+  Lesson: test the real hand-off from every kind of program that loads a scene, not only the main loader.
+- Swept every direct CD_READ call on the disc (2026-12-23): besides the 35 fight loaders, only the fight-program copies
+  at 2050/2306 (nothing found that loads them) load subtitled scenes directly: sent through $2616 too (t45). The last
+  fight program's load of the opening 4994 is left as is (same as the boot path, which shows the opening's subtitles).
+- Save states made on builds before t44 do not load on t44+ (Geargrafx checks the start of the data track, where the
+  stage 1 fight program sits). New work/r3_t44/jump.state made with r3_jump.py mkstate; copy it into later builds.
+
+### Game 3, 2026-12-23: chapter-card logo (user report)
+- User: the between-chapter cards (9474, 9634, 9762: Ranma and Happosai etc. under a small らんま½) still showed the
+  Japanese logo. It is 4 sprites of 32x64, byte for byte game 1's bonus-screen logo, so tools/r3_eyelogo.py reuses
+  game 1's English "Ranma" (r1_eyelogo). Patched: 8 exact copies (7906, 8786, 9506, 9552, 9666, 9730, 9776, 9922),
+  an older draft at 9608+1683 (25 bytes differ inside the kana) and a partial copy (sprites 2-4 only) at 9640+2024.
+- Build t46 = t45 + this. 9474 and 9634 verified on screen. A direct jump into 9762 garbles the picture on t45
+  too (jump artefact), so 9762 is checked through a real hand-off from scene 7554.

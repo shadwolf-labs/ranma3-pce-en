@@ -336,6 +336,8 @@ def vram_chooser(sec, tracks):
         avoid = {x & 0xFFFF for x in avoid}
         a0, b0 = round(frame(ti, ws - 0.2), 3), round(frame(ti, ce + 0.3), 3)
         fr, rs = ok_pairs(a0, b0)
+        for lo, hi in TRACK_BUSY.get((sec, tracks[ti]), []):
+            fr = [a for a in fr if not lo - 128 < a < hi]; rs = [a for a in rs if not lo - 128 < a < hi]
         if (sec, tracks[ti]) in STRICT_VRAM:
             never = ~cref.any(axis=0).reshape(256, 8).any(axis=1)
             fr = [a for a in fr if never[a // 128]]; rs = []
@@ -424,6 +426,11 @@ def vram_chooser(sec, tracks):
 # (scene, track): the screen at this track varies with how the player got there (9250's result voices: the King's
 # face differs with the Old Maid game), so only VRAM never shown anywhere in the scene's surveys (all paths) is used
 STRICT_VRAM = {(9250, 63), (9250, 64), (9250, 65)}
+# VRAM cards must not take although no survey sees it in use: (scene, track) -> [(from, to) words], for every card of
+# the track. 5410 track 23: Akane blinks (~6 frames, between survey samples) by switching the screen map to tiles
+# $661-$66F ($6610-$66FF); a card glyph left there showed as a black bar over her eyes (v1.0, under "What did you
+# say?! No way!"). Found with work/r3_battrace.py (every map write the game makes, from the emulator's trace).
+TRACK_BUSY = {(5410, 23): [(0x6610, 0x6700)]}
 
 PREFER_TOP = {(9250, 65, 0.22)}   # (scene, track, cue start): bottom would sit on the game's cards (9250: the
                                   # player's last card, the Joker, under "You lose.")

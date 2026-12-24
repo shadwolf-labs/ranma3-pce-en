@@ -18,7 +18,10 @@ DATA0 = 2594                     # disc frame of data-track sector 0 (INDEX 01 a
 # not subtitled by the scene engine (yet): 9378 = game over + password screen, whose two voice clips start in the middle
 # of tracks 32/38 and run on into the next track (see docs/progress.md)
 EXCLUDE = {9378} | {int(x) for x in os.environ.get('R3_EXCL', '').split(',') if x}                     # 4994 (the opening) is started by the boot program: the card check loads the engine
-LAST_FREE = 10940                # blobs end before the title/extra-data sectors (r3_engine.T3_SECTOR)
+LAST_FREE = int(os.environ.get("R3_LAST_FREE", "10940"))                # blobs end before the title/extra-data sectors (r3_engine.T3_SECTOR)
+# second free stretch (2026-12-22, the audit's extra lines no longer fit): after the cast labels (10955-10956) up to the
+# engine's reserved last two sectors (E.CAPTION_SECTOR 10966); empty on the original disc and in every build so far
+FREE2 = (10957, 10966)
 
 
 def bcd(b): return (b >> 4) * 10 + (b & 15)
@@ -79,6 +82,28 @@ def main(outdir, only=None):
         code, _ = r3_engine.loader(var)
         D[sec * 2048 + 10:sec * 2048 + 10 + n] = code
     report.append('loaders rewritten: %d' % len(r3_engine.LOADER_COPIES))
+    # ---- the fight programs' own scene loaders ----
+    # Each fight program (every 128 sectors from 26) builds a small loader at $201A for the scenes after the fight (win,
+    # lose, game over): TII $2039->$20F8 (8 args), LDA $FFF5 / STA $FA, SEI, JSR CD_READ, CLI, retry, TAM #2, JMP $4000.
+    # It never passes the $2616 loader, so the subtitle engine was never loaded: v1.0 showed no subtitles in these 35
+    # scenes in real play (found 2026-12-23 from the user's fight: work/r3pause/lose3.py). Now: map the bank, then
+    # JMP $2616 (resident: the fight was itself loaded through it), which loads the program as before and the engine.
+    import re
+    FL_OLD = bytes.fromhex('733920f8200800' 'adf5ff85fa' '782009e058aad0ec' 'adf5ff5304' '4c0040')
+    FL_NEW = bytes.fromhex('733920f8200800' 'adf5ff85fa' '5304' '4c1626') + bytes([0xEA]) * 11
+    assert len(FL_OLD) == len(FL_NEW)
+    fl = [m.start() for m in re.finditer(re.escape(FL_OLD), D0) if m.start() // 2048 < 1400]
+    assert len(fl) == 35, len(fl)
+    for at in fl:
+        assert (at // 2048 - 26) % 128 == 0
+        D[at:at + len(FL_NEW)] = FL_NEW
+    # two more fight-program copies (starting at 2050 and 2306; nothing found that loads them, kept consistent anyway)
+    # load their scenes with inline code: ... LDA #$02 STA $FF, JSR CD_READ, TAX, BNE retry, JMP $4000
+    FL2_OLD = bytes.fromhex('a90285ff' '2009e0aad0dd4c0040'); FL2_NEW = bytes.fromhex('a90285ff' '4c1626') + bytes([0xEA]) * 6
+    fl2 = [m.start() for m in re.finditer(re.escape(FL2_OLD), D0)]
+    assert sorted(a // 2048 for a in fl2) == [2053, 2053, 2053, 2309, 2309], fl2
+    for at in fl2: D[at:at + len(FL2_NEW)] = FL2_NEW
+    report.append('fight scene loaders sent through $2616: %d (+%d in the copies at 2050/2306)' % (len(fl), len(fl2)))
     # ---- PART title cards ----
     pp, prep, _ = r3_parts.build(D0)
     for o, b in pp: D[o:o + len(b)] = b
@@ -208,7 +233,8 @@ def main(outdir, only=None):
             blob += credit_font_bytes
             assert len(blob) <= 0x2000, ('credits font must stay in bank $78', sec, len(blob))
         cnt_b = (len(blob) + 2047) // 2048
-        assert next_sec + cnt_b <= LAST_FREE, 'out of free sectors'
+        if next_sec + cnt_b > LAST_FREE and next_sec <= LAST_FREE: next_sec = FREE2[0]
+        assert next_sec + cnt_b <= (LAST_FREE if next_sec < FREE2[0] else FREE2[1]), 'out of free sectors'
         D[next_sec * 2048:(next_sec + cnt_b) * 2048] = blob + bytes(cnt_b * 2048 - len(blob))
         scenes.append(dict(sector=sec, blob_sector=next_sec, blob_count=cnt_b, bank=r3_engine.SUPER_CODE))
         nd = sum(1 for r in rep if 'CARD DROPPED' in r); ns = sum(1 for r in rep if 'saved+restored' in r)
@@ -269,6 +295,18 @@ def main(outdir, only=None):
     rc, line = r3_redcard.build(D0)
     for at, b in rc:
         assert D[at:at + len(b)] == D0[at:at + len(b)], ('red-card patch overlaps another change', hex(at))
+        D[at:at + len(b)] = b
+    report.append(line)
+    import r3_pause                                  # the fight pause caption 一時的停止 -> PAUSE
+    pz, line = r3_pause.build(D0)
+    for at, b in pz:
+        assert D[at:at + len(b)] == D0[at:at + len(b)], ('pause patch overlaps another change', hex(at))
+        D[at:at + len(b)] = b
+    report.append(line)
+    import r3_eyelogo                                # chapter-card logo らんま -> "Ranma" (user, 2026-12-23)
+    ey, line = r3_eyelogo.build(D0)
+    for at, b in ey:
+        assert D[at:at + len(b)] == D0[at:at + len(b)], ('chapter-logo patch overlaps another change', hex(at))
         D[at:at + len(b)] = b
     report.append(line)
     code, L, bcode, BL = r3_engine.engine(scenes)

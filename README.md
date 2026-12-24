@@ -1,6 +1,6 @@
 # Ranma ½: Datou, Ganso Musabetsu Kakutou-ryuu! (PC Engine Super CD-ROM², NCS 1992) - English translation
 
-English fan translation of *Ranma ½: Datou, Ganso Musabetsu Kakutou-ryuu!* (らんま½ 打倒、元祖無差別格闘流!, NCS / Masaya, NSCD 2009) by shadwolf-labs. Version 1.0.
+English fan translation of *Ranma ½: Datou, Ganso Musabetsu Kakutou-ryuu!* (らんま½ 打倒、元祖無差別格闘流!, NCS / Masaya, NSCD 2009) by shadwolf-labs. Version 1.1.
 The other two Ranma ½ PC Engine games have their own repositories: [ranma1-pce-en](https://github.com/shadwolf-labs/ranma1-pce-en) (Ranma ½) and [ranma2-pce-en](https://github.com/shadwolf-labs/ranma2-pce-en) (Toraware no Hanayome).
 
 ![](screenshots/01_title.png)
@@ -9,7 +9,8 @@ The other two Ranma ½ PC Engine games have their own repositories: [ranma1-pce-
 |---|---|---|
 | ![](screenshots/02_opening.png) | ![](screenshots/03_dojo.png) | ![](screenshots/04_hida.png) |
 | ![](screenshots/05_king.png) | ![](screenshots/06_floorplan.png) | ![](screenshots/07_opening.png) |
-| ![](screenshots/08_password.png) | ![](screenshots/09_oldmaid.png) |  |
+| ![](screenshots/08_password.png) | ![](screenshots/09_oldmaid.png) | ![](screenshots/10_happosai.png) |
+| ![](screenshots/11_chapter.png) |  |  |
 
 ## What is translated
 - The spoken lines in the voiced cutscenes, as English subtitles (the songs are not subtitled).
@@ -18,6 +19,7 @@ The other two Ranma ½ PC Engine games have their own repositories: [ranma1-pce-
 - The opening: the red card, the captions of Happosai's return and the cast pictures' name labels.
 - Signs and title cards in the cutscenes, as subtitles (the dojo board, the Hida caption, the "Truly a tragedy..." sign at every Game Over, the Gambling King's cards and papers).
 - The Gambling King's Old Maid game: the Tendo house floor plan, its room names and the King's reward message.
+- The small Ranma ½ logo on the chapter cards, and the PAUSE caption in fights.
 - The ending credits (both endings), the hidden "cursed software" screen and the password screens.
 - Names follow the official English (Viz) versions (Cologne is "Granny").
 
@@ -28,7 +30,7 @@ necessary by the translation: the English subtitles, text and the code that show
 (Super RAM) that only the 3.0 card has. On an older card the game shows a message saying so and goes no further.
 
 ## Patching
-Download the patches from the [v1.0 release](https://github.com/shadwolf-labs/ranma3-pce-en/releases/tag/v1.0) and apply
+Download the patches from the [v1.1 release](https://github.com/shadwolf-labs/ranma3-pce-en/releases/tag/v1.1) and apply
 them with an xdelta patcher (Delta Patcher, xdelta3, xdeltaUI or Rom Patcher JS):
 
 - **Redump set** "Ranma 1-2 - Datou Ganso Musabetsu Kakutou-ryuu (Japan)" ([redump 33546](http://redump.org/disc/33546/), 72 tracks): apply the Track 02 patch to
