@@ -3,6 +3,8 @@
 English fan translation of *Ranma ½: Datou, Ganso Musabetsu Kakutou-ryuu!* (らんま½ 打倒、元祖無差別格闘流!, NCS / Masaya, NSCD 2009) by shadwolf-labs. Version 1.1.
 The other two Ranma ½ PC Engine games have their own repositories: [ranma1-pce-en](https://github.com/shadwolf-labs/ranma1-pce-en) (Ranma ½) and [ranma2-pce-en](https://github.com/shadwolf-labs/ranma2-pce-en) (Toraware no Hanayome).
 
+**Also known as:** Ranma 1/2: Datou, Ganso Musabetsu Kakutou-ryuu!. **Platform:** PC Engine CD (TurboGrafx-CD / TurboGrafx-16 CD).
+
 ![](screenshots/01_title.png)
 
 | | | |
